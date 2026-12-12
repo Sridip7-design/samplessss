@@ -1,0 +1,132 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>ML with Python Quiz</title>
+<meta name="claude:search" content="A 70-question machine learning with Python quiz in easy English for class 10 students. Has single choice, multiple choice and correct/incorrect questions, a timer, score and answer review.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f8fb;--c:#fff;--t:#1a2233;--p:#0b6fc4;--ok:#1b8a4b;--no:#c62828;--b:#d5dbe5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10151d;--c:#1a222e;--t:#e8edf5;--p:#4aa3f0;--ok:#4cc77f;--no:#ff7a70;--b:#34404f}}
+body{margin:0;font:17px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--t)}
+.w{max-width:640px;margin:auto;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:20px;margin:0}.tm{border:2px solid var(--p);border-radius:10px;padding:4px 10px;font-weight:700}
+.bar{height:8px;background:var(--b);border-radius:8px;margin:10px 0}.bar i{display:block;height:100%;background:var(--p);border-radius:8px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:16px}
+.hint{color:var(--p);font-size:14px;font-weight:600}
+label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--b);border-radius:10px;padding:10px;margin:8px 0;cursor:pointer}
+label.on{border-color:var(--p);background:color-mix(in srgb,var(--p) 12%,transparent)}
+label.ok{border-color:var(--ok)}label.bad{border-color:var(--no)}
+input{margin-top:5px;transform:scale(1.2)}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--p);color:#fff;cursor:pointer}
+button.g{background:transparent;color:var(--p);border:1px solid var(--p)}
+.nav{display:flex;gap:8px;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
+.map{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}.map b{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--b);border-radius:7px;font-size:13px;cursor:pointer}
+.map b.d{background:var(--p);color:#fff}.map b.cur{outline:2px solid var(--t)}
+.big{font-size:44px;font-weight:800;text-align:center}
+.ok{color:var(--ok)}.bad{color:var(--no)}.rv{margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--b)}
+</style></head><body><div class="w" id="app"></div>
+<script>
+// [question, options, correct indexes]  |  [question, 0 or 1] = Correct/Incorrect
+const Q=[
+["A bank checks claims for fraud. 99% of claims are real and only 1% are fraud. Which metric matters MOST?",["R² Score","Accuracy","F1 Score","Mean Squared Error"],[2]],
+["A factory wants a model that splits data using rules again and again, and is easy to understand. Which algorithm is best?",["Random Forest","Decision Tree","K-Nearest Neighbors","Logistic Regression"],[1]],
+["A company has 500+ columns of data. PCA is used to reduce them. What does PCA do?",["Removes all columns with missing values","Makes new independent components that keep the most variance","Chooses the best number of clusters for K-Means","Changes numbers into categories"],[1]],
+["To predict energy use from temperature, humidity, machine age, pressure and vibration together, which technique is best?",["Simple Linear Regression","Multiple Linear Regression","Polynomial Regression with one feature","K-Means Clustering"],[1]],
+["A metric squares the errors and then averages them, so big errors are punished more. Which metric is it?",["R² Score","Mean Absolute Error (MAE)","Mean Squared Error (MSE)","Root Mean Squared Error (RMSE)"],[2]],
+["Which statements are CORRECT? (Pick 4)",["Logistic Regression gives probabilities before giving a class label.","KNN is always faster than Logistic Regression when predicting.","KNN is a lazy learner because it does very little training.","Random Forest is stronger because it combines many Decision Trees.","Decision Trees split data again and again using feature rules."],[0,2,3,4]],
+["A drone learns by getting rewards for good flights and penalties for crashes. This is Reinforcement Learning. Is this correct?",0],
+["K-Means needs you to give the number of clusters before training. Is this correct?",0],
+["A Flask API loads a saved model once at start. A developer says you must retrain the model on every request. Is this correct?",1],
+["Which statements are TRUE? (Pick 4)",["Two models with the same Accuracy can have different AUC.","AUC shows how well a model separates classes at all thresholds.","ROC can only be used for regression.","ROC plots True Positive Rate against False Positive Rate.","A higher AUC usually means better class separation."],[0,1,3,4]],
+["Which statements are CORRECT? (Pick 3)",["Multiple Linear Regression uses many input variables together.","Simple Linear Regression has one input and one output.","Polynomial Regression is only for classification.","MAE squares the errors before averaging.","R² shows how much variance the model explains."],[0,1,4]],
+["Two fraud models have similar Accuracy but different ROC curves. Which statements are TRUE? (Pick 4)",["AUC can only be found for regression models.","A higher AUC usually means better separation of classes.","ROC checks the model at many thresholds.","AUC does not depend on one threshold, but Accuracy does.","ROC plots True Positive Rate against False Positive Rate."],[1,2,3,4]],
+["Which sentence BEST describes the purpose of machine learning?",["It gives perfect predictions even with bad data.","It will replace all programming languages.","It only works for robots.","It lets computers learn patterns from data and improve without writing rules for every case."],[3]],
+["Random Forest works better than one Decision Tree. Which reasons are correct? (Pick 3)",["Each tree is trained on a different bootstrap sample.","Decision Trees always beat Random Forest on new data.","Random Forest gives zero errors.","The final answer comes from combining many trees.","Random Forest has lower variance than one Decision Tree."],[0,3,4]],
+["A company has only customer data with no labels and does not know how many groups exist. Which method fits best?",["Time-Series Forecasting","Clustering (Unsupervised Learning)","Binary Classification","Policy Gradient Reinforcement Learning"],[1]],
+["A warehouse robot gets a reward for each delivery and loses reward for crashes. Which learning type is this?",["Unsupervised Learning","Self-Supervised Learning","Reinforcement Learning","Supervised Learning"],[2]],
+["There are many related input variables. You want smaller coefficients but want to keep ALL variables. Which method is best?",["Ridge Regression","Decision Tree Regression","Polynomial Regression","Lasso Regression"],[0]],
+["Analysts look at a tree-like diagram that shows how data points join into bigger clusters. What is it?",["ROC Curve","Confusion Matrix","Dendrogram","Correlation Heatmap"],[2]],
+["Seaborn is built on Matplotlib and gives advanced statistical charts. It is useful for data exploration. Is this correct?",0],
+["A team wants ready-made ML algorithms plus preprocessing and evaluation tools. Which Scikit-learn benefit is greatest?",["It collects and labels business data automatically.","It turns every problem into reinforcement learning.","It gives optimized algorithms with preprocessing and evaluation tools.","It fixes all data problems automatically."],[2]],
+["A fraud model is tested with a Confusion Matrix. Which statements are TRUE? (Pick 4)",["Recall is the share of real positives that were found.","F1 Score is the harmonic mean of Precision and Recall.","Precision is the share of predicted positives that are really positive.","RMSE comes from the Confusion Matrix.","Accuracy is the share of all correct predictions."],[0,1,2,4]],
+["A higher Silhouette Score usually means clusters are better separated and tighter. Is this correct?",0],
+["Gradio is mainly made to train neural network weights, so we do not need TensorFlow or PyTorch. Is this correct?",1],
+["You want to train on one part of the data and test fairly on unseen data. Which practice is best?",["Remove 50% of records after training.","Train and test on the same data to get high accuracy.","Split the data into training and testing sets before building the model.","Fill missing values only after testing."],[2]],
+["A junior engineer says evaluation is useful only after deployment, so predictions should come before evaluation. Is this correct?",1],
+["Model A has slightly higher Accuracy. Model B has much higher AUC. Which statements are TRUE? (Pick 3)",["A higher AUC usually means better separation of classes.","ROC analysis checks the model at many thresholds.","AUC depends less on one fixed threshold than Accuracy.","ROC Curve plots Precision against Recall.","AUC can be read only if Accuracy is above 95%."],[0,1,2]],
+["For a full recommendation system, which are good practices? (Pick 4)",["Give users an interface using Streamlit or Gradio.","Skip evaluation because deployment checks the model.","Deploy the prediction service using a Flask API.","Use basic MLOps like versioning and automated deployment.","Evaluate the model before using it for real predictions."],[0,2,3,4]],
+["Doctors must upload X-ray images in a browser with no coding, and the team wants quick prototyping. Which are correct? (Pick 2)",["Saving a model removes the need for an app.","Flask retrains the model every time the page refreshes.","Gradio gives a quick interface to test ML models.","Streamlit can quickly build browser dashboards for ML apps.","Pickle gives buttons and widgets for users."],[2,3]],
+["Increasing clusters always lowers WCSS. Why is the Elbow Method used?",["It guarantees the best Silhouette Score on every dataset.","It finds the K after which WCSS drops only a little.","It always picks the largest number of clusters.","It replaces feature scaling."],[1]],
+["KNN has one feature from 0 to 1 and another from 0 to 100000. Which statements are TRUE? (Pick 3)",["KNN predictions depend on distance between points.","KNN ignores the size of numbers.","KNN builds one global equation during training.","Feature scaling is usually advised before KNN.","Features with big ranges can dominate distance if not scaled."],[0,3,4]],
+["Flask trains the ML model by itself every time an API request comes in. Is this correct?",1],
+["Random Forest gives better results and lower variance than one Decision Tree. What explains this?",["Removing feature importance","Ensemble learning with many independently trained trees","Training only one very complex tree","Using distance instead of probability"],[1]],
+["Thousands of chemical compounds have hundreds of features. You want fewer features but keep as much variance as possible. Which technique is best?",["Principal Component Analysis (PCA)","GridSearchCV","K-Means Clustering","Hierarchical Clustering"],[0]],
+["Features are correlated and coefficients are unstable. Which statements about Ridge Regression are correct? (Pick 3)",["Ridge helps reduce overfitting from large coefficients.","Ridge can only be used for classification.","Ridge usually keeps all variables but makes coefficients smaller.","Ridge always sets useless coefficients exactly to zero.","Ridge uses an L2 penalty."],[0,2,4]],
+["Why do we use NumPy, Pandas, Matplotlib/Seaborn and Scikit-learn together? Pick the BEST statement.",["NumPy does number work, Pandas handles tables, Matplotlib/Seaborn draw charts, Scikit-learn builds ML models.","Scikit-learn replaces all other libraries.","NumPy draws charts and Seaborn trains models.","Pandas picks the best algorithm without training."],[0]],
+["Streamlit helps build interactive ML screens quickly, with sliders and file upload, without changing the ML code. Is this correct?",0],
+["A model is tested on the same data it was trained on, and the score is treated as an unbiased estimate of real performance. Is this correct?",1],
+["What is the MAIN purpose of GridSearchCV with cross-validation?",["To do clustering without scaling.","To replace PCA.","To remove all useless features.","To find the best hyperparameters using repeated validation on many folds."],[3]],
+["Agglomerative Hierarchical Clustering shows merging with a dendrogram and does not need the number of clusters first. Is this correct?",0],
+["Which statements are CORRECT? (Pick 4)",["Decision Trees split data again and again using feature rules.","KNN always needs fewer calculations than Logistic Regression when predicting.","KNN classifies a sample using nearby labelled points.","Logistic Regression uses a sigmoid function for probabilities.","Random Forest combines many Decision Trees."],[0,2,3,4]],
+["You want to check how well a classifier separates classes across ALL thresholds. Which technique should you use?",["K-Fold Split","ROC Curve","Confusion Matrix","Decision Tree Depth"],[1]],
+["Two models have similar Accuracy, but one has a bigger AUC. Which metric shows it separates classes better?",["Area Under the Curve (AUC)","F1 Score","Precision","Recall"],[0]],
+["Saving a trained Random Forest with Joblib keeps its learned parameters, so no retraining is needed at every start. Is this correct?",0],
+["Decision Trees change a lot when the data changes a little. Which algorithm gives a more stable result by combining many trees?",["K-Nearest Neighbors","Logistic Regression","Single Decision Tree","Random Forest"],[3]],
+["You have 120,000 rows and want to keep some unseen data to test the model later. Which Scikit-learn function does this?",["score()","fit_transform()","predict()","train_test_split()"],[3]],
+["Training error is almost zero but test error keeps rising as polynomial degree grows. Which conclusions are right? (Pick 4)",["The model is probably overfitting.","The model is probably too complex.","Ridge or Lasso may help it generalize.","This proves the dataset is too small in every case.","Testing on unseen data is needed before deployment."],[0,1,2,4]],
+["Five-fold cross-validation uses each row for validation exactly once and gives a more reliable estimate than one train-test split. Is this correct?",0],
+["Analysts say the best K in the Elbow Method is always the one with the smallest WCSS. Is this correct?",1],
+["GridSearchCV tests only one random hyperparameter set and returns that model. Is this correct?",1],
+["NumPy is mainly made to train decision trees, SVMs and random forests without other libraries. Is this correct?",1],
+// ---- 20 extra questions ----
+["Which Python library is mainly used to draw charts and graphs?",["NumPy","Matplotlib","Flask","Joblib"],[1]],
+["Overfitting means the model does very well on training data but badly on new data. Is this correct?",0],
+["Which library is best for reading a CSV file into a table?",["Pandas","Streamlit","Gradio","Pickle"],[0]],
+["You want to predict the price of a house. What type of problem is this?",["Classification","Regression","Clustering","Reinforcement Learning"],[1]],
+["Supervised learning uses data that has labels (correct answers). Is this correct?",0],
+["Which are supervised learning algorithms? (Pick 4)",["Linear Regression","K-Means","Decision Tree","Logistic Regression","KNN"],[0,2,3,4]],
+["Which metric is used to measure error in a regression model?",["Accuracy","Mean Absolute Error (MAE)","Precision","Recall"],[1]],
+["We should use the test data to train the model. Is this correct?",1],
+["Finding spam emails is which type of problem?",["Regression","Clustering","Classification","Dimensionality reduction"],[2]],
+["Which are true about clustering? (Pick 3)",["It does not need labels.","It groups similar data points.","K-Means is an example.","It needs target labels to learn.","It predicts house prices."],[0,1,2]],
+["Why do we use Joblib or Pickle?",["To draw charts","To save a trained model","To clean missing values","To split data"],[1]],
+["Feature scaling puts features in a similar range of values. Is this correct?",0],
+["Which algorithm uses a sigmoid function to give a probability between 0 and 1?",["K-Means","Logistic Regression","PCA","Dendrogram"],[1]],
+["In KNN, a very small K (like K=1) can overfit easily. Is this correct?",0],
+["Which tools can quickly make a web app for an ML model? (Pick 2)",["Streamlit","Gradio","NumPy","Pandas"],[0,1]],
+["What does a Confusion Matrix show?",["The number of clusters","How many predictions were right and wrong for each class","The speed of the computer","The names of the features"],[1]],
+["Missing values in data should be handled before training the model. Is this correct?",0],
+["Which tool tries many hyperparameter values to find the best one?",["GridSearchCV","Seaborn","Flask","Dendrogram"],[0]],
+["PCA increases the number of features in the data. Is this correct?",1],
+["A Random Forest is made of many of which model?",["Decision Trees","K-Means clusters","Sigmoid functions","Confusion Matrices"],[0]]
+];
+const N=Q.length,A=Array(N).fill(null).map(()=>[]),$=id=>document.getElementById(id);
+let i=0,done=false,tick;const R=Array(N).fill(false);
+const opts=q=>typeof q[1]=="number"?["Correct","Incorrect"]:q[1];
+const ans=q=>typeof q[1]=="number"?[q[1]]:q[2];
+const multi=q=>typeof q[1]!="number"&&q[2].length>1;
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function render(){
+ const q=Q[i],o=opts(q),m=multi(q),c=A.filter(a=>a.length).length;
+ $("app").innerHTML=`<div class="top"><h1>Machine Learning with Python</h1><div class="tm">Score ${A.filter((a,k)=>R[k]&&good(k)).length}/${R.filter(Boolean).length}</div></div>
+ <div class="bar"><i style="width:${c/N*100}%"></i></div>
+ <div class="card"><div class="hint">Question ${i+1} of ${N}${i>=50?" · Extra":""}${m?" · Pick "+q[2].length:""}</div>
+ <p>${q[0]}</p>${o.map((t,k)=>`<label class="${cls(k)}"><input type="${m?"checkbox":"radio"}" name="a" ${A[i].includes(k)?"checked":""} ${R[i]?"disabled":""} onchange="pick(${k})"><span>${t}</span></label>`).join("")}${R[i]?`<p class="${good(i)?"ok":"bad"}"><b>${good(i)?"✔ Correct! Well done.":"✘ Not right. Right answer: "+ans(q).map(x=>o[x]).join("; ")}</b></p>`:(m&&A[i].length?`<button onclick="check()">Check Answer</button>`:"")}</div>
+ <div class="nav"><button class="g" onclick="go(-1)" ${i?"":"disabled"}>« Back</button>${i<N-1?`<button onclick="go(1)">Next »</button>`:`<button onclick="finish()">Submit</button>`}</div>
+ <p>Answered ${c} of ${N}</p><div class="map">${Q.map((_,k)=>`<b class="${A[k].length?"d":""} ${k==i?"cur":""}" onclick="i=${k};render()">${k+1}</b>`).join("")}</div>
+ ${c==N&&i<N-1?`<div class="nav"><button onclick="finish()">Submit Quiz</button></div>`:""}`;
+}
+const good=k=>[...A[k]].sort().join()==[...ans(Q[k])].sort().join();
+function cls(k){if(!R[i])return A[i].includes(k)?"on":"";return ans(Q[i]).includes(k)?"ok":A[i].includes(k)?"bad":""}
+function check(){R[i]=true;render()}
+function pick(k){if(R[i])return;const m=multi(Q[i]);A[i]=m?(A[i].includes(k)?A[i].filter(x=>x!=k):[...A[i],k]):[k];if(!m)R[i]=true;render()}
+function go(d){i+=d;render()}
+function finish(){
+ if(A.some(a=>!a.length)&&!confirm("Some questions are not answered. Submit anyway?"))return;
+ clearInterval(tick);done=true;
+ const ok=Q.map((q,k)=>[...A[k]].sort().join()==[...ans(q)].sort().join()),s=ok.filter(Boolean).length;
+ $("app").innerHTML=`<div class="card"><div class="big">${s} / ${N}</div><p style="text-align:center">${Math.round(s/N*100)}% · ${s/N>=.8?"Great job! 🎉":s/N>=.5?"Good work. Keep practising!":"Keep learning. You can do it!"}</p>
+ <div class="nav" style="justify-content:center"><button onclick="location.reload()">Try Again</button></div></div>
+ <h2>Review</h2>${Q.map((q,k)=>{const o=opts(q);return `<div class="card rv"><b class="${ok[k]?"ok":"bad"}">${ok[k]?"✔":"✘"} Q${k+1}.</b> ${q[0]}<br>Your answer: ${A[k].length?A[k].map(x=>o[x]).join("; "):"<i>none</i>"}<br>Right answer: <span class="ok">${ans(q).map(x=>o[x]).join("; ")}</span></div>`}).join("")}`;
+ scrollTo(0,0);
+}
+render();
+</script></body></html>
